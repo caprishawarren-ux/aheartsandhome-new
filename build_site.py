@@ -25,6 +25,40 @@ SERVICES = [
     ("Family Caregiver Program", "family-caregiver-program/", "Eligible relatives may be paid to care for a loved one at home."),
 ]
 
+# Photo or icon for each service card (homepage "Care and nursing services" and Services page "Programs").
+# Photos are the agency's own images from aheartsandhome.com, cropped to 3:2 and saved as WebP (800w + 480w).
+SERVICE_VISUALS = {
+    "Personal Care": ("photo", "personal-care", "A caregiver in blue scrubs helps an older woman on a sofa lift small hand weights."),
+    "Private Duty Nursing": ("photo", "private-duty-nursing", "A nurse checks an older woman's blood pressure with a cuff and stethoscope."),
+    "Pediatric (GAPP)": ("photo", "pediatric-gapp", "A nurse in American Hearts & Home scrubs sits with a smiling boy who is holding a teddy bear."),
+    "Companion Care": ("photo", "companion-care", "A smiling caregiver stands behind an older man with her hands on his shoulders."),
+    "Disability Support": ("photo", "disability-support", "A caregiver stands beside an older man seated in a wheelchair on a sunny balcony."),
+    "Telehealth": ("icon", "video", ""),
+    "Medicaid Waivers": ("photo", "medicaid-waivers", "A caregiver with a stethoscope goes over a clipboard with an older woman on a couch."),
+    "Medicaid Application Help": ("icon", "clipboard", ""),
+    "Family Caregiver Program": ("photo", "family-caregiver-program", "A family, including a boy in a wheelchair, sits together at a kitchen table."),
+}
+
+SERVICE_ICONS = {
+    # Simple line icons, brand navy with an orange accent.
+    "video": """<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="7" y="12" width="50" height="34" rx="4" fill="none" stroke="#023047" stroke-width="3"/><path d="M24 54h16M32 46v8" fill="none" stroke="#023047" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="25" r="5" fill="none" stroke="#fb8500" stroke-width="3"/><path d="M22 39c1.5-5 5.5-7.5 10-7.5S40.5 34 42 39" fill="none" stroke="#fb8500" stroke-width="3" stroke-linecap="round"/></svg>""",
+    "clipboard": """<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="13" y="10" width="38" height="48" rx="4" fill="none" stroke="#023047" stroke-width="3"/><rect x="23" y="5" width="18" height="9" rx="2.5" fill="#fff" stroke="#023047" stroke-width="3"/><path d="M22 26h20M22 35h20M22 44h11" fill="none" stroke="#023047" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="46" r="8" fill="#fb8500"/><path d="M40.5 46l2.6 2.6 4.6-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>""",
+}
+
+
+def service_media(label, directory):
+    kind, name, alt = SERVICE_VISUALS[label]
+    if kind == "icon":
+        return f'<div class="svc-media svc-media-icon">{SERVICE_ICONS[name]}</div>'
+    base = asset(directory, f"assets/img/services/{name}")
+    return (
+        f'<div class="svc-media"><img src="{base}.webp" '
+        f'srcset="{base}-480.webp 480w, {base}.webp 800w" '
+        f'sizes="(max-width: 620px) calc(100vw - 2rem), (max-width: 900px) calc(50vw - 2rem), 350px" '
+        f'width="800" height="533" loading="lazy" decoding="async" alt="{html.escape(alt)}"></div>'
+    )
+
+
 AREAS = [
     ("Georgia", "ga-services/"),
     ("South Carolina", "sc-services/"),
@@ -280,7 +314,7 @@ APPLY_FIELDS = """
 
 def home():
     cards = "\n".join(
-        f"""<article class="card"><h3>{html.escape(label)}</h3><p>{html.escape(blurb)}</p><a class="more" href="{label and rel("", dest)}">Read more</a></article>"""
+        f"""<article class="card svc-card">{service_media(label, "")}<div class="svc-body"><h3>{html.escape(label)}</h3><p>{html.escape(blurb)}</p><a class="more" href="{rel("", dest)}">Read more</a></div></article>"""
         for label, dest, blurb in SERVICES
     )
     body = f"""
@@ -323,7 +357,7 @@ def home():
       <div class="wrap">
         <h2>Care and nursing services</h2>
         <p class="lede">Comprehensive home care, private duty nursing, pediatric, and disability services.</p>
-        <div class="cards">{cards}</div>
+        <div class="svc-grid">{cards}</div>
       </div>
     </section>
     <section class="section">
@@ -439,27 +473,37 @@ def about():
 
 def services():
     directory = "services/"
-    roles = """
-      <article class="card"><h3>Certified Nursing Assistants (CNA)</h3><p>CNAs provide hands-on care with additional clinical support.</p><a href="../service-detail/">Personal care</a></article>
-      <article class="card"><h3>Personal Care Assistants (PCA)</h3><p>PCAs assist with daily living activities while promoting independence.</p><a href="../service-detail/">Personal care</a></article>
-      <article class="card"><h3>Direct Support Professionals (DSP)</h3><p>DSPs support individuals with developmental disabilities and independence skills.</p><a href="../intellectual-developmental-disabilities/">Disability support</a></article>
-      <article class="card"><h3>Companion care</h3><p>Social interaction and emotional support for clients who need supervision and companionship.</p><a href="../companion-care/">Companion care</a></article>
-      <article class="card"><h3>Registered Nurse (RN)</h3><p>RNs provide advanced clinical care and oversight so clients receive services at home.</p><a href="../nursing-care/">Nursing care</a></article>
-      <article class="card"><h3>Licensed Practical Nurse (LPN)</h3><p>LPNs provide skilled nursing care under the supervision of a Registered Nurse or physician.</p><a href="../nursing-care/">Nursing care</a></article>
-    """
+    roles = [
+        ("CNA", "Certified Nursing Assistants (CNA)", "CNAs provide hands-on care with additional clinical support.", "Personal care", "service-detail/"),
+        ("PCA", "Personal Care Assistants (PCA)", "PCAs assist with daily living activities while promoting independence.", "Personal care", "service-detail/"),
+        ("DSP", "Direct Support Professionals (DSP)", "DSPs support individuals with developmental disabilities and independence skills.", "Disability support", "intellectual-developmental-disabilities/"),
+        ("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 20.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.9a4.2 4.2 0 0 1 7.5 2.6c0 5.4-7.5 10-7.5 10z\" fill=\"none\" stroke=\"#023047\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>", "Companion care", "Social interaction and emotional support for clients who need supervision and companionship.", "Companion care", "companion-care/"),
+        ("RN", "Registered Nurse (RN)", "RNs provide advanced clinical care and oversight so clients receive services at home.", "Nursing care", "nursing-care/"),
+        ("LPN", "Licensed Practical Nurse (LPN)", "LPNs provide skilled nursing care under the supervision of a Registered Nurse or physician.", "Nursing care", "nursing-care/"),
+    ]
+    role_items = "\n".join(
+        f'''<li class="role-item"><span class="role-badge" aria-hidden="true">{abbr}</span><div class="role-text"><h3>{html.escape(title)}</h3><p>{html.escape(desc)}</p></div><a class="role-link" href="../{dest}">{html.escape(link)}</a></li>'''
+        for abbr, title, desc, link, dest in roles
+    )
     cards = "\n".join(
-        f'<article class="card"><h3><a href="../{dest}">{html.escape(label)}</a></h3><p>{html.escape(blurb)}</p></article>'
+        f'<article class="card svc-card">{service_media(label, directory)}<div class="svc-body"><h3><a href="../{dest}">{html.escape(label)}</a></h3><p>{html.escape(blurb)}</p></div></article>'
         for label, dest, blurb in SERVICES
     )
+    hero_base = asset(directory, "assets/img/services/services-hero")
     body = f"""
-    <section class="page-hero"><div class="wrap">
-      {crumbs(directory, "Services")}
-      <h1>Our services</h1>
-      <p class="lede">Trained caregivers include Registered Nurses (RN), Licensed Practical Nurses (LPN), CNAs, PCAs, DSPs, and companion caregivers.</p>
-      <div class="actions"><a class="btn btn-primary" href="../contact-us/#request">Request care</a></div>
+    <section class="page-hero page-hero-split"><div class="wrap page-hero-grid">
+      <div>
+        {crumbs(directory, "Services")}
+        <h1>Our services</h1>
+        <p class="lede">Trained caregivers include Registered Nurses (RN), Licensed Practical Nurses (LPN), CNAs, PCAs, DSPs, and companion caregivers.</p>
+        <div class="actions"><a class="btn btn-primary" href="../contact-us/#request">Request care</a></div>
+      </div>
+      <div class="page-hero-photo">
+        <img src="{hero_base}.webp" srcset="{hero_base}-480.webp 480w, {hero_base}.webp 800w" sizes="(max-width: 900px) calc(100vw - 2rem), 420px" width="800" height="1000" alt="A nurse in blue scrubs sits on a sofa with an older man and offers him a glass of water and a pill bottle.">
+      </div>
     </div></section>
-    <section class="section"><div class="wrap"><h2>Care team</h2><div class="cards">{roles}</div></div></section>
-    <section class="section section-cream"><div class="wrap"><h2>Programs</h2><div class="cards">{cards}</div></div></section>
+    <section class="section section-cream"><div class="wrap"><h2>Programs</h2><div class="svc-grid">{cards}</div></div></section>
+    <section class="section"><div class="wrap"><h2>Care team</h2><ul class="role-list">{role_items}</ul></div></section>
     {cta(directory)}
     """
     desc = "Home care services from American Hearts & Home include personal care, private duty nursing, pediatric GAPP, companion care, disability support, telehealth, and Medicaid waiver help."
