@@ -1,5 +1,6 @@
 /* Homepage redesign. Scoped to body.page-home so inner pages keep the current styles.
-   Palette: #0D7377, #0A5C5F, #0F2C3C, #1F2937, #F8FAFC, #FFFFFF, #E8F4F4.
+   Brand colors from the logo and css/styles.css: navy #023047, deep navy #011c2b,
+   orange #fb8500, deep orange #c45c00. Page background is the light gray on main (#f3f4f6).
    The logo is the full transparent file (assets/img/logo.webp). Do not crop it. */
 
 html:has(body.page-home) {
@@ -7,22 +8,24 @@ html:has(body.page-home) {
 }
 
 .page-home {
-  --navy: #0F2C3C;
-  --navy-2: #0F2C3C;
+  --navy: #023047;
+  --navy-2: #011c2b;
   --ink: #1F2937;
   --muted: #4B5563;
+  --orange: #fb8500;
+  --orange-deep: #c45c00;
   --paper: #ffffff;
-  --line: #E5E7EB;
-  --focus: #0A5C5F;
+  --line: #d9dde1;
+  --focus: #9a4e00;
   --serif: "Source Serif 4", "Iowan Old Style", Palatino, Georgia, serif;
   --sans: "Source Sans 3", "Segoe UI", sans-serif;
-  background: #F8FAFC;
+  background: #f3f4f6;
   color: #1F2937;
   font-family: var(--sans);
 }
 
 .page-home :focus-visible {
-  outline: 3px solid #0F2C3C;
+  outline: 3px solid #9a4e00;
   outline-offset: 3px;
 }
 
@@ -48,11 +51,11 @@ html:has(body.page-home) {
 }
 
 .page-home a {
-  color: #0A5C5F;
+  color: #023047;
 }
 
 .page-home a:hover {
-  color: #0D7377;
+  color: #c45c00;
 }
 
 .page-home h1,
@@ -113,9 +116,9 @@ html:has(body.page-home) {
 }
 
 .page-home .menu-btn {
-  border: 2px solid #0F2C3C;
+  border: 2px solid #023047;
   background: #fff;
-  color: #0F2C3C;
+  color: #023047;
   min-height: 48px;
   min-width: 48px;
   padding: 0.45rem 0.9rem;
@@ -144,22 +147,22 @@ html:has(body.page-home) {
 }
 
 .page-home .header-phone {
-  color: #0F2C3C;
+  color: #023047;
 }
 
 .page-home .header-phone:hover {
-  color: #0A5C5F;
-  background: #E8F4F4;
+  color: #023047;
+  background: #e9ecef;
 }
 
 .page-home .header-request {
-  background: #0D7377;
-  color: #fff;
+  background: #fb8500;
+  color: #011c2b;
 }
 
 .page-home .header-request:hover {
-  background: #0A5C5F;
-  color: #fff;
+  background: #c45c00;
+  color: #011c2b;
 }
 
 .page-home .nav a {
@@ -167,7 +170,7 @@ html:has(body.page-home) {
   align-items: center;
   min-height: 48px;
   padding: 0.45rem 0.8rem;
-  color: #0F2C3C;
+  color: #023047;
   font-weight: 600;
   text-decoration: none;
   border-radius: 10px;
@@ -175,12 +178,12 @@ html:has(body.page-home) {
 
 .page-home .nav a:hover,
 .page-home .nav a[aria-current="page"] {
-  background: #E8F4F4;
-  color: #0A5C5F;
+  background: #e9ecef;
+  color: #023047;
 }
 
 .page-home .hero {
-  background: #F8FAFC;
+  background: #f3f4f6;
   padding: 1.75rem 0 2rem;
 }
 
@@ -208,30 +211,30 @@ html:has(body.page-home) {
 }
 
 .page-home .btn-primary {
-  background: #0D7377;
-  color: #fff;
-  border-color: #0D7377;
+  background: #fb8500;
+  color: #011c2b;
+  border-color: #fb8500;
 }
 
 .page-home .btn-primary:hover {
-  background: #0A5C5F;
-  color: #fff;
+  background: #c45c00;
+  color: #011c2b;
 }
 
 .page-home .btn-secondary {
   background: #fff;
-  color: #0A5C5F;
-  border: 2px solid #0D7377;
+  color: #023047;
+  border: 2px solid #023047;
 }
 
 .page-home .btn-secondary:hover {
-  background: #E8F4F4;
-  color: #0A5C5F;
+  background: #e9ecef;
+  color: #023047;
 }
 
 .page-home .hero-note {
   margin: 0;
-  color: #0F2C3C;
+  color: #023047;
   font-weight: 600;
 }
 
@@ -246,13 +249,13 @@ html:has(body.page-home) {
   object-fit: cover;
   object-position: center 42%;
   border-radius: 18px;
-  box-shadow: 0 18px 40px rgba(15, 44, 60, 0.12);
+  box-shadow: 0 18px 40px rgba(2, 48, 71, 0.12);
 }
 
 .page-home .trust-bar {
   background: #fff;
-  border-top: 1px solid #E6EEF0;
-  border-bottom: 1px solid #E6EEF0;
+  border-top: 1px solid #d9dde1;
+  border-bottom: 1px solid #d9dde1;
 }
 
 .page-home .trust-list {
@@ -273,7 +276,7 @@ html:has(body.page-home) {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  color: #0F2C3C;
+  color: #023047;
   font-weight: 700;
   text-decoration: none;
   line-height: 1.25;
@@ -285,7 +288,7 @@ html:has(body.page-home) {
 }
 
 .page-home .trust-list a:hover {
-  color: #0A5C5F;
+  color: #c45c00;
 }
 
 .page-home .trust-list img,
@@ -304,8 +307,8 @@ html:has(body.page-home) {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #E8F4F4;
-  color: #0D7377;
+  background: #e9ecef;
+  color: #023047;
 }
 
 .page-home .trust-icon svg {
@@ -322,7 +325,7 @@ html:has(body.page-home) {
 
 .page-home .trust-copy span {
   font-weight: 600;
-  color: #0A5C5F;
+  color: #023047;
 }
 
 .page-home .section {
@@ -330,7 +333,7 @@ html:has(body.page-home) {
 }
 
 .page-home .band-accent {
-  background: #E8F4F4;
+  background: #e9ecef;
 }
 
 .page-home .band-white {
@@ -354,12 +357,12 @@ html:has(body.page-home) {
   min-height: 44px;
   font-weight: 700;
   text-decoration: none;
-  color: #0A5C5F;
+  color: #023047;
 }
 
 .page-home .text-link:hover,
 .page-home .more:hover {
-  color: #0D7377;
+  color: #c45c00;
   text-decoration: underline;
 }
 
@@ -371,7 +374,7 @@ html:has(body.page-home) {
   background: #fff;
   border: 1px solid #E5E7EB;
   border-radius: 16px;
-  box-shadow: 0 10px 28px rgba(15, 44, 60, 0.05);
+  box-shadow: 0 10px 28px rgba(2, 48, 71, 0.05);
 }
 
 .page-home .section .svc-card {
@@ -379,8 +382,8 @@ html:has(body.page-home) {
 }
 
 .page-home .svc-media {
-  border-bottom: 3px solid #0D7377;
-  background: #E8F4F4;
+  border-bottom: 3px solid #fb8500;
+  background: #e9ecef;
 }
 
 .page-home .svc-body h3 {
@@ -388,12 +391,12 @@ html:has(body.page-home) {
 }
 
 .page-home .svc-body h3 a {
-  color: #0F2C3C;
+  color: #023047;
   text-decoration: none;
 }
 
 .page-home .svc-body h3 a:hover {
-  color: #0A5C5F;
+  color: #c45c00;
 }
 
 .page-home .svc-body p {
@@ -432,8 +435,8 @@ html:has(body.page-home) {
 .page-home .step span {
   width: 2.5rem;
   height: 2.5rem;
-  background: #0D7377;
-  color: #fff;
+  background: #fb8500;
+  color: #011c2b;
   margin-bottom: 0.7rem;
 }
 
@@ -459,11 +462,11 @@ html:has(body.page-home) {
   object-fit: cover;
   object-position: center 18%;
   border-radius: 18px;
-  background: #E8F4F4;
+  background: #e9ecef;
 }
 
 .page-home .kicker {
-  color: #0A5C5F;
+  color: #023047;
   margin-top: 1.25rem;
 }
 
@@ -471,7 +474,7 @@ html:has(body.page-home) {
   margin: 0.35rem 0 0;
   padding: 0.2rem 0 0.2rem 1rem;
   border: 0;
-  border-left: 4px solid #0D7377;
+  border-left: 4px solid #fb8500;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -482,7 +485,7 @@ html:has(body.page-home) {
   font-family: var(--serif);
   font-size: 1.25rem;
   line-height: 1.4;
-  color: #0F2C3C;
+  color: #023047;
 }
 
 .page-home .goal cite {
@@ -502,8 +505,8 @@ html:has(body.page-home) {
 }
 
 .page-home .why-points .card {
-  background: #F8FAFC;
-  border: 1px solid #E5E7EB;
+  background: #f3f4f6;
+  border: 1px solid #d9dde1;
   border-radius: 16px;
 }
 
@@ -530,7 +533,7 @@ html:has(body.page-home) {
 
 .page-home .area-kicker {
   margin: 0 0 0.35rem;
-  color: #0A5C5F;
+  color: #023047;
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -542,12 +545,12 @@ html:has(body.page-home) {
 }
 
 .page-home .area-card h3 a {
-  color: #0F2C3C;
+  color: #023047;
   text-decoration: none;
 }
 
 .page-home .area-card h3 a:hover {
-  color: #0A5C5F;
+  color: #c45c00;
 }
 
 .page-home .area-card p {
@@ -568,15 +571,15 @@ html:has(body.page-home) {
 }
 
 .page-home .final-cta {
-  background: #0F2C3C;
-  color: #F8FAFC;
+  background: #023047;
+  color: #f6f1ea;
   padding: 3.5rem 0;
 }
 
 .page-home .final-cta h2,
 .page-home .final-cta p,
 .page-home .final-cta li {
-  color: #F8FAFC;
+  color: #f6f1ea;
 }
 
 .page-home .final-cta a {
@@ -649,11 +652,11 @@ html:has(body.page-home) {
 }
 
 .page-home .hipaa-note {
-  background: #E8F4F4;
-  border: 1px solid #b7d6d6;
+  background: #fff8ee;
+  border: 1px solid #f0d2a8;
   border-radius: 12px;
   padding: 0.85rem 1rem;
-  color: #0F2C3C;
+  color: #023047;
   margin-top: 0.85rem;
 }
 
@@ -682,17 +685,17 @@ html:has(body.page-home) {
 }
 
 .page-home .site-footer {
-  background: #0F2C3C;
-  color: #E8EEF2;
+  background: #011c2b;
+  color: #f6f1ea;
 }
 
 .page-home .site-footer h2,
 .page-home .site-footer p {
-  color: #F8FAFC;
+  color: #f6f1ea;
 }
 
 .page-home .site-footer a {
-  color: #E8F4F4;
+  color: #ffd7a8;
 }
 
 .page-home .site-footer a:hover {
@@ -839,7 +842,7 @@ html:has(body.page-home) {
   }
 
   .page-home .header-phone {
-    background: #E8F4F4;
+    background: #e9ecef;
   }
 
   .page-home .site-nav {
@@ -858,7 +861,7 @@ html:has(body.page-home) {
     z-index: 50;
     background: #fff;
     border-bottom: 1px solid #E5E7EB;
-    box-shadow: 0 18px 36px rgba(15, 44, 60, 0.12);
+    box-shadow: 0 18px 36px rgba(2, 48, 71, 0.12);
     padding: 0.4rem 1rem 0.8rem;
     margin: 0;
   }

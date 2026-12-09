@@ -588,7 +588,7 @@ def home():
             body_class="page-home",
             extra_css="css/home.css",
             fonts=HOME_FONTS,
-            theme="#0D7377",
+            theme="#023047",
             navigation=home_nav(),
             footer_html=footer_html,
         ),
