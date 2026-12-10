@@ -1,0 +1,181 @@
+/* Shared site header. Matches the homepage header without restyling page content.
+   Logo file is the full uncropped mark (assets/img/logo.webp). Do not crop it. */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #e5e7eb;
+  backdrop-filter: blur(12px);
+}
+
+.site-header .header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  min-height: 0;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+.site-header .logo {
+  display: flex;
+  align-items: center;
+  margin-right: 0;
+  line-height: 0;
+  flex: 0 0 auto;
+}
+
+.site-header .logo img {
+  display: block;
+  height: 112px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: left center;
+  background: transparent;
+}
+
+.site-header .menu-btn {
+  border: 2px solid #023047;
+  background: #fff;
+  color: #023047;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.site-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.site-header .header-phone,
+.site-header .header-request {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header .header-phone {
+  color: #023047;
+}
+
+.site-header .header-phone:hover {
+  color: #023047;
+  background: #e9ecef;
+}
+
+.site-header .header-request {
+  background: #fb8500;
+  color: #011c2b;
+}
+
+.site-header .header-request:hover {
+  background: #c45c00;
+  color: #011c2b;
+}
+
+.site-header .nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.45rem 0.8rem;
+  color: #023047;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.site-header .nav a:hover,
+.site-header .nav a[aria-current="page"] {
+  background: #e9ecef;
+  color: #023047;
+}
+
+@media (max-width: 1080px) {
+  .site-header .menu-btn {
+    display: inline-flex;
+    order: 2;
+    margin-left: auto;
+  }
+
+  .site-header .logo {
+    order: 1;
+  }
+
+  .site-header .header-actions {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  .site-header .header-phone,
+  .site-header .header-request {
+    flex: 1 1 0;
+  }
+
+  .site-header .header-phone {
+    background: #e9ecef;
+  }
+
+  .site-header .site-nav {
+    display: none;
+    order: 4;
+  }
+
+  .site-header .site-nav.is-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 50;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: 0 18px 36px rgba(2, 48, 71, 0.12);
+    padding: 0.4rem 1rem 0.8rem;
+    margin: 0;
+  }
+
+  .site-header .site-nav.is-open a {
+    width: 100%;
+    font-size: 1.0625rem;
+  }
+}
+
+@media (min-width: 1081px) {
+  .site-header .menu-btn {
+    display: none;
+  }
+
+  .site-header .site-nav {
+    display: flex;
+    margin-left: 0.25rem;
+    margin-right: auto;
+  }
+
+  .site-header .logo img {
+    height: 128px;
+  }
+}
+
+@media (forced-colors: active) {
+  .site-header .header-request,
+  .site-header .menu-btn {
+    border: 2px solid ButtonText;
+  }
+}
