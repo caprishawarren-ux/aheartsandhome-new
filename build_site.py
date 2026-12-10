@@ -12,6 +12,22 @@ EMAIL = "office@aheartsh.com"
 FAX = "(770) 629-4749"
 MAIL = "P.O. Box 1821, Hiram, GA 30141"
 SITE = "https://aheartsandhome.com"
+DEFAULT_FONTS = (
+    "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640"
+    "&family=Source+Sans+3:wght@400;600;700&display=swap"
+)
+HOME_FONTS = (
+    "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700"
+    "&family=Source+Serif+4:opsz,wght@8..60,560;8..60,650&display=swap"
+)
+HOME_SERVICE_NAMES = [
+    "Personal Care",
+    "Private Duty Nursing",
+    "Pediatric (GAPP)",
+    "Companion Care",
+    "Disability Support",
+    "Medicaid Waivers",
+]
 
 SERVICES = [
     ("Personal Care", "service-detail/", "Hands-on support with bathing, dressing, mobility, and daily living."),
@@ -124,7 +140,7 @@ def nav(from_dir: str, active: str) -> str:
     """
 
 
-def footer(from_dir: str) -> str:
+def footer(from_dir: str, extra_service_links: str = "", extra_caregiver_links: str = "") -> str:
     r = lambda dest: rel(from_dir, dest)
     logo = asset(from_dir, "assets/img/logo.webp")
     service_links = "\n".join(
@@ -152,6 +168,7 @@ def footer(from_dir: str) -> str:
           <h2>Services</h2>
           <ul>
             {service_links}
+            {extra_service_links}
             <li><a href="{r("services/")}">All services</a></li>
           </ul>
         </div>
@@ -167,6 +184,7 @@ def footer(from_dir: str) -> str:
             <li><a href="https://buy.stripe.com/00g4jo4Kh78leB2000">Pay bill</a></li>
             <li><a href="{r("app-privacy/")}">HeartsHQ privacy policy</a></li>
             <li><a href="{r("delete-account/")}">Delete HeartsHQ account</a></li>
+            {extra_caregiver_links}
           </ul>
         </div>
       </div>
@@ -180,13 +198,22 @@ def footer(from_dir: str) -> str:
     """
 
 
-def layout(title, description, directory, active, body, canonical_path=None) -> str:
+def layout(title, description, directory, active, body, canonical_path=None, body_class="", extra_css="", fonts=None, theme="#023047", navigation=None, footer_html=None) -> str:
     canonical_path = directory if canonical_path is None else canonical_path
     css = asset(directory, "css/styles.css")
     js = asset(directory, "js/site.js")
     icon = asset(directory, "assets/img/icon.webp")
     og = f"{SITE}/assets/img/logo.png"
     url = SITE + "/" + canonical_path
+    if fonts is None:
+        fonts = DEFAULT_FONTS
+    if navigation is None:
+        navigation = nav(directory, active)
+    if footer_html is None:
+        footer_html = footer(directory)
+    extra_head = f'\n  <link rel="stylesheet" href="{asset(directory, extra_css)}">' if extra_css else ""
+    body_attr = f' class="{body_class}"' if body_class else ""
+    logo = asset(directory, "assets/img/logo.webp")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -202,25 +229,25 @@ def layout(title, description, directory, active, body, canonical_path=None) -> 
   <meta property="og:url" content="{html.escape(url)}">
   <meta property="og:image" content="{og}">
   <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#023047">
+  <meta name="theme-color" content="{theme}">
   <link rel="icon" href="{icon}" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{css}">
+  <link href="{html.escape(fonts)}" rel="stylesheet">
+  <link rel="stylesheet" href="{css}">{extra_head}
 </head>
-<body>
+<body{body_attr}>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="logo" href="{rel(directory, "")}"><img src="{asset(directory, "assets/img/logo.webp")}" alt="American Hearts &amp; Home"></a>
-      {nav(directory, active)}
+      <a class="logo" href="{rel(directory, "")}"><img src="{logo}" alt="American Hearts &amp; Home" width="1536" height="1024"></a>
+      {navigation}
     </div>
   </header>
   <main id="main">
     {body}
   </main>
-  {footer(directory)}
+  {footer_html}
   <script src="{js}"></script>
 </body>
 </html>
@@ -312,113 +339,260 @@ APPLY_FIELDS = """
 """
 
 
+def home_nav() -> str:
+    return f"""
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="nav site-nav" aria-label="Primary">
+      <a href="./" aria-current="page">Home</a>
+      <a href="#services">Services</a>
+      <a href="source/">About</a>
+      <a href="#service-areas">Service Areas</a>
+      <a href="careers/">Careers</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-phone" href="tel:{PHONE_TEL}">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+        <span>{PHONE_DISPLAY}</span>
+      </a>
+      <a class="header-request" href="#request">Request Care</a>
+    </div>
+    """
+
+
+def _human_join(parts: list[str]) -> str:
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return parts[0]
+    if len(parts) == 2:
+        return f"{parts[0]} and {parts[1]}"
+    return ", ".join(parts[:-1]) + ", and " + parts[-1]
+
+
 def home():
+    # The homepage quote attributed to "The Johnson Family" is not a confirmed
+    # testimonial. It is intentionally omitted here. Do not restore it as a
+    # verified review. The original wording still lives on testimonials/index.html.
+    by_label = {label: (dest, blurb) for label, dest, blurb in SERVICES}
     cards = "\n".join(
-        f"""<article class="card svc-card">{service_media(label, "")}<div class="svc-body"><h3>{html.escape(label)}</h3><p>{html.escape(blurb)}</p><a class="more" href="{rel("", dest)}">Read more</a></div></article>"""
-        for label, dest, blurb in SERVICES
+        (
+            f'<article class="card svc-card">{service_media(label, "")}'
+            f'<div class="svc-body"><h3><a href="{rel("", by_label[label][0])}">{html.escape(label)}</a></h3>'
+            f"<p>{html.escape(by_label[label][1])}</p>"
+            f'<a class="more" href="{rel("", by_label[label][0])}">Learn more<span class="sr-only"> about {html.escape(label)}</span></a>'
+            f"</div></article>"
+        )
+        for label in HOME_SERVICE_NAMES
     )
+    also_links = [
+        f'<a href="{rel("", dest)}">{html.escape(label)}</a>'
+        for label, dest, _blurb in SERVICES
+        if label not in HOME_SERVICE_NAMES
+    ]
+    also_html = _human_join(also_links)
+    footer_services = {"Personal Care", "Private Duty Nursing", "Pediatric (GAPP)", "Companion Care", "Disability Support", "Telehealth"}
+    extra_services = "\n".join(
+        f'<li><a href="{rel("", dest)}">{html.escape(label)}</a></li>'
+        for label, dest, _blurb in SERVICES
+        if label not in footer_services
+    )
+    extra_care = (
+        f'<li><a href="{rel("", "accreditation/")}">Accreditation</a></li>\n'
+        f'<li><a href="{rel("", "faqs/")}">FAQs</a></li>'
+    )
+    footer_html = footer("", extra_service_links=extra_services, extra_caregiver_links=extra_care)
+    phone_icon = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>'
+    icon_shield = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3.2 19 5.6v6.2c0 4.4-2.9 7.4-7 8.9-4.1-1.5-7-4.5-7-8.9V5.6L12 3.2z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m8.5 12.1 2.3 2.3 4.7-5"/></svg>'
+    icon_people = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.2" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4.6 18.4c.7-2.6 2.4-3.9 4.4-3.9s3.7 1.3 4.4 3.9"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m16 11.2 1.5 1.5 2.7-3"/></svg>'
+    icon_clock = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 8.2V12l2.8 1.8"/></svg>'
     body = f"""
     <section class="hero">
       <div class="wrap hero-grid">
-        <div>
-          <p class="kicker">CHAP accredited · Georgia, Tennessee &amp; South Carolina</p>
-          <h1>Customized in-home care, private duty nursing, and support services</h1>
-          <p class="lede">American Hearts &amp; Home provides non-medical home care, private duty nursing, and Medicaid waiver services throughout Georgia, Tennessee, and South Carolina. Care plans are personalized so clients can remain safe, comfortable, and independent at home.</p>
+        <div class="hero-copy">
+          <h1>Compassionate In-Home Care Across Georgia, Tennessee &amp; South Carolina</h1>
+          <p class="lede">Personalized nursing, personal care, and Medicaid waiver services. CHAP accredited. Care typically starts within 24–48 hours.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="contact-us/#request">Request care</a>
-            <a class="btn btn-orange" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a>
-            <a class="btn btn-ghost" href="careers/">Careers</a>
+            <a class="btn btn-primary" href="#request">Request Care Today</a>
+            <a class="btn btn-secondary" href="tel:{PHONE_TEL}">{phone_icon} Call {PHONE_DISPLAY}</a>
           </div>
-          <ul class="checks">
-            <li>Medicaid &amp; private pay accepted</li>
-            <li>Background-checked caregivers</li>
-            <li>Fast start of care (24–48 hours)</li>
-            <li>CHAP accreditation</li>
-          </ul>
+          <p class="hero-note">Medicaid and private pay accepted. Background-checked caregivers.</p>
         </div>
-        <div class="hero-photo">
-          <img class="hero-img" src="assets/img/about.jpg" alt="A caregiver in blue scrubs reviews papers with an older woman seated in a wheelchair.">
-          <img class="seal" src="assets/img/chap-seal.png" alt="CHAP accreditation seal">
-        </div>
+        <figure class="hero-photo">
+          <img src="assets/img/home-visit.jpg" width="2000" height="1125" fetchpriority="high" alt="A caregiver with a stethoscope sits beside an older woman on a sofa and reviews a clipboard with her.">
+        </figure>
       </div>
     </section>
-    <section class="section">
+    <section class="trust-bar" aria-label="Why families can feel confident calling">
+      <ul class="wrap trust-list">
+        <li>
+          <a href="accreditation/">
+            <img src="assets/img/chap-seal.png" alt="" width="300" height="300">
+            <span>CHAP Accredited</span>
+          </a>
+        </li>
+        <li>
+          <span class="trust-icon">{icon_shield}</span>
+          <span>Licensed</span>
+        </li>
+        <li>
+          <span class="trust-icon">{icon_people}</span>
+          <span class="trust-copy">Background-Checked<span>Caregivers</span></span>
+        </li>
+        <li>
+          <span class="trust-icon">{icon_clock}</span>
+          <span class="trust-copy">Fast Start of Care<span>24–48 hrs</span></span>
+        </li>
+      </ul>
+    </section>
+    <section class="section" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>In-home services</h2>
+            <p class="lede">Personal care, private duty nursing, pediatric support, companionship, disability services, and Medicaid waivers — with a plan built around the person at home.</p>
+          </div>
+          <a class="text-link" href="services/">All services</a>
+        </div>
+        <div class="svc-grid">{cards}</div>
+        <p class="also">Also offered: {also_html}.</p>
+        <p class="fine">Medicaid application help is guidance only. American Hearts &amp; Home does not determine Medicaid eligibility and cannot guarantee approval. Eligibility decisions are made by the State of Georgia and applicable Medicaid agencies.</p>
+      </div>
+    </section>
+    <section class="section band-accent" id="get-started">
       <div class="wrap">
         <h2>How to get started</h2>
+        <p class="lede">Four steps from the first call to care at home.</p>
         <div class="steps">
-          <article class="step"><span>1</span><h3>Call or submit a request</h3><p>Reach the office at {PHONE_DISPLAY} or send a message from the contact page.</p></article>
-          <article class="step"><span>2</span><h3>Free assessment</h3><p>The agency completes a free assessment.</p></article>
-          <article class="step"><span>3</span><h3>Caregiver match</h3><p>You are matched with a caregiver.</p></article>
-          <article class="step"><span>4</span><h3>Care begins</h3><p>Care begins within 24–48 hours. Timing can also depend on payer and program requirements.</p></article>
+          <article class="step"><span>1</span><h3>Contact us</h3><p>Call {PHONE_DISPLAY} or send a message. This website does not store form submissions.</p></article>
+          <article class="step"><span>2</span><h3>In-home assessment</h3><p>The agency completes a free assessment.</p></article>
+          <article class="step"><span>3</span><h3>Caregiver matching</h3><p>You are matched with a caregiver based on needs and schedule.</p></article>
+          <article class="step"><span>4</span><h3>Care begins</h3><p>Usually within 24–48 hours. Timing can also depend on assessments, authorizations, paperwork, and the payer or program.</p></article>
         </div>
       </div>
     </section>
-    <section class="section section-cream">
+    <section class="section band-white" id="why">
       <div class="wrap">
-        <h2>Care and nursing services</h2>
-        <p class="lede">Comprehensive home care, private duty nursing, pediatric, and disability services.</p>
-        <div class="svc-grid">{cards}</div>
-      </div>
-    </section>
-    <section class="section">
-      <div class="wrap split">
-        <div>
-          <p class="kicker">Our approach</p>
-          <h2>Compassionate home care backed by clinical excellence</h2>
-          <p>The CHAP-accredited team delivers personalized care plans that help seniors and individuals with disabilities remain safe, comfortable, and independent at home.</p>
-          <blockquote class="quote"><p>“Our goal is to provide compassionate, dependable care that allows every client to live safely and independently at home.”</p></blockquote>
-          <div class="grid-2" style="margin-top:1rem">
-            <article class="card"><h3>Private duty nursing</h3><p>Licensed nurses oversee care plans, conduct assessments, and work so services meet standards of quality and compliance.</p></article>
-            <article class="card"><h3>Hands-on support</h3><p>CNAs, PCAs, and DSPs provide daily assistance, personal care, and disability support.</p></article>
+        <div class="why-intro">
+          <div>
+            <h2>Why families trust us</h2>
+            <p>The CHAP-accredited team delivers personalized care plans that help seniors and individuals with disabilities remain safe, comfortable, and independent at home.</p>
+            <p class="kicker">Agency goal</p>
+            <blockquote class="goal"><p>“Our goal is to provide compassionate, dependable care that allows every client to live safely and independently at home.”</p><cite>American Hearts &amp; Home</cite></blockquote>
           </div>
+          <figure class="why-photo">
+            <img src="assets/img/nurse-senior-couch.jpg" width="1333" height="2000" decoding="async" alt="A nurse in scrubs kneels beside an older woman seated on a sofa in a living room.">
+          </figure>
         </div>
-        <div class="frame">
-          <img src="assets/img/nurse-senior-couch.jpg" alt="A nurse in scrubs kneels beside an older woman seated on a sofa. A cane rests against the sofa.">
-        </div>
-      </div>
-    </section>
-    <section class="section section-cream">
-      <div class="wrap">
-        <h2>Why families trust American Hearts &amp; Home</h2>
-        <div class="grid-2">
+        <div class="why-points">
           <article class="card"><h3>Structured, supervised care</h3><p>Care is delivered through a coordinated team including RNs, LPNs, CNAs, PCAs, and DSPs, so each client receives the right level of support and ongoing supervision.</p></article>
-          <article class="card"><h3>Reliable and consistent support</h3><p>Caregivers are matched to clients to provide safe, comfortable, and uninterrupted care at home.</p></article>
+          <article class="card"><h3>Reliable and consistent support</h3><p>Caregivers are matched to clients to provide safe, comfortable, and uninterrupted care at home. Licensed nurses oversee care plans and assessments.</p></article>
+          <article class="card expect">
+            <h3>What you can expect</h3>
+            <ul class="list">
+              <li>Care delivered by a structured team (RN, LPN, CNA, PCA, DSP)</li>
+              <li>Caregiver matching based on client needs and schedule</li>
+              <li>Ongoing supervision and quality monitoring</li>
+              <li>Fast start of care (typically within 24–48 hours)</li>
+              <li>Medicaid, GAPP, and private pay accepted</li>
+              <li>Licensed and insured</li>
+            </ul>
+            <p class="fine">Private duty nursing is described as licensed by the Georgia Department of Community Health, Healthcare Facility Regulation Division (HFRD), under Private Home Care Provider permit 033-R-1838. Shifts are staffed by Georgia-licensed RNs and LPNs. <a href="nursing-care/">Read about private duty nursing</a>.</p>
+          </article>
         </div>
-        <h3>What you can expect</h3>
-        <ul class="list">
-          <li>Care delivered by a structured team (RN, LPN, CNA, PCA, DSP)</li>
-          <li>Caregiver matching based on client needs and schedule</li>
-          <li>Ongoing supervision and quality monitoring</li>
-          <li>Fast start of care (typically within 24–48 hours)</li>
-          <li>Medicaid and GAPP programs accepted</li>
-        </ul>
       </div>
     </section>
-    <section class="section">
-      <div class="wrap split">
-        <div>
-          <p class="kicker">From the homepage</p>
-          <h2>A note from a family</h2>
-          <blockquote class="quote">
-            <p>“American Hearts &amp; Home has been a blessing for our family. The caregiver is dependable, professional, and truly cares. We finally have peace of mind knowing our loved one is in good hands.”</p>
-            <cite>— The Johnson Family</cite>
-          </blockquote>
-          <p class="form-help">This is the only client quote published on the homepage. The separate testimonials page was unfinished placeholder text and is not repeated here.</p>
+    <section class="section" id="service-areas">
+      <div class="wrap">
+        <h2>Service areas</h2>
+        <p class="lede">Communities throughout Georgia, Tennessee, and South Carolina. Service availability varies by county and program.</p>
+        <div class="area-grid">
+          <article class="card area-card">
+            <p class="area-kicker">Georgia</p>
+            <h3><a href="ga-services/">Georgia</a></h3>
+            <p>Non-medical home care, private duty nursing, pediatric GAPP, and Medicaid waiver services. Family caregiver support is described for Metro Atlanta and North Georgia.</p>
+            <a class="more" href="ga-services/">Learn more<span class="sr-only"> about Georgia</span></a>
+          </article>
+          <article class="card area-card">
+            <p class="area-kicker">New service area</p>
+            <h3><a href="about/">Tennessee</a></h3>
+            <p>Listed as a new service area. Availability varies by county and program.</p>
+            <a class="more" href="about/">Learn more<span class="sr-only"> about Tennessee</span></a>
+          </article>
+          <article class="card area-card">
+            <p class="area-kicker">New service area</p>
+            <h3><a href="sc-services/">South Carolina</a></h3>
+            <p>Listed as a new service area. Availability varies by county and program.</p>
+            <a class="more" href="sc-services/">Learn more<span class="sr-only"> about South Carolina</span></a>
+          </article>
         </div>
+        <p class="fine">Call {PHONE_DISPLAY} to ask about availability in your county.</p>
+      </div>
+    </section>
+    <section class="final-cta" id="request">
+      <div class="wrap final-grid">
         <div>
-          <h2>Where care is provided</h2>
-          <div class="cards" style="grid-template-columns:1fr">
-            <article class="card"><h3><a href="ga-services/">Georgia</a></h3><p>Home care, private duty nursing, pediatric GAPP, and Medicaid waiver services. The family caregiver page names Metro Atlanta and North Georgia.</p></article>
-            <article class="card"><h3><a href="sc-services/">South Carolina</a></h3><p>Listed as a new service area. Availability varies by county and program.</p></article>
-            <article class="card"><h3><a href="about/">Tennessee</a></h3><p>Listed as a new service area. Availability varies by county and program.</p></article>
+          <h2>Request care today</h2>
+          <p>Call or send a short note. Care typically starts within 24–48 hours. Timing can also depend on assessments, authorizations, paperwork, and the payer or program.</p>
+          <p>This website does not store form submissions.</p>
+          <p class="cta-phone"><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p>
+          <ul class="cta-contact">
+            <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+            <li>Fax {FAX}</li>
+            <li>{MAIL}</li>
+            <li><a href="contact-us/">More contact details</a></li>
+          </ul>
+        </div>
+        <form class="form" data-mailto data-subject="Care request — American Hearts &amp; Home" action="mailto:{EMAIL}" method="post" enctype="text/plain">
+          <h3>Send a request</h3>
+          <p class="form-help">Sending a message opens your own email app, addressed to {EMAIL}. This website does not store or forward the form. If email is inconvenient, call {PHONE_DISPLAY}.</p>
+          <div class="hipaa-note">
+            <strong>Please keep health details off this form.</strong>
+            Please do not include medical details, Social Security numbers, insurance numbers, or other private health information. Call {PHONE_DISPLAY} if you need to discuss care needs.
           </div>
-        </div>
+          <label for="care-name">Your name</label>
+          <input id="care-name" name="Name" autocomplete="name" required>
+          <label for="care-phone">Phone</label>
+          <input id="care-phone" name="Phone" type="tel" autocomplete="tel" inputmode="tel" required>
+          <label for="care-email">Email</label>
+          <input id="care-email" name="Email" type="email" autocomplete="email" inputmode="email" required>
+          <label for="care-about">I am contacting you about</label>
+          <select id="care-about" name="Topic" required>
+            <option value="">Choose one</option>
+            <option>Care for myself or a loved one</option>
+            <option>Employment</option>
+            <option>Partnership information</option>
+            <option>HeartsHQ app support</option>
+            <option>Something else</option>
+          </select>
+          <label for="care-message">Message <span class="optional">(optional)</span></label>
+          <textarea id="care-message" name="Message"></textarea>
+          <button class="btn btn-primary" type="submit">Email this request</button>
+          <p class="form-status" hidden role="status">Your email app should open with this message addressed to {EMAIL}. Nothing is saved on this website. If the email app does not open, call {PHONE_DISPLAY} or email {EMAIL} yourself.</p>
+        </form>
       </div>
     </section>
-    {cta("", "Get care started today")}
     """
-    desc = "American Hearts & Home provides customized in-home care, private duty nursing, and Medicaid waiver support in Georgia, Tennessee, and South Carolina. Call 470-305-1490."
-    write("", layout("American Hearts & Home | In-home care and nursing", desc, "", "home", body))
+    desc = (
+        "Compassionate in-home care across Georgia, Tennessee, and South Carolina. "
+        "Personalized nursing, personal care, and Medicaid waiver services. CHAP accredited. "
+        f"Care typically starts within 24–48 hours. Call {PHONE_DISPLAY}."
+    )
+    write(
+        "",
+        layout(
+            "American Hearts & Home | Compassionate in-home care",
+            desc,
+            "",
+            "home",
+            body,
+            body_class="page-home",
+            extra_css="css/home.css",
+            fonts=HOME_FONTS,
+            theme="#023047",
+            navigation=home_nav(),
+            footer_html=footer_html,
+        ),
+    )
 
 
 def about():
