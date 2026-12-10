@@ -103,40 +103,29 @@ def rel(from_dir: str, to_dir: str) -> str:
 
 
 def nav(from_dir: str, active: str) -> str:
-    def a(key, label, dest):
-        current = ' aria-current="page"' if key == active else ""
-        return f'<a href="{rel(from_dir, dest)}"{current}>{label}</a>'
+    """Same header as the homepage: Home, Services, About, Service Areas, Careers, phone, Request Care."""
 
-    service_links = "\n".join(
-        f'<a href="{rel(from_dir, dest)}">{html.escape(label)}</a>' for label, dest, _ in SERVICES
-    )
-    area_links = "\n".join(
-        f'<a href="{rel(from_dir, dest)}">{html.escape(label)}</a>' for label, dest in AREAS
-    )
+    def item(key, label, href):
+        current = ' aria-current="page"' if key == active else ""
+        return f'<a href="{href}"{current}>{label}</a>'
+
+    home_href = rel(from_dir, "")
     return f"""
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="nav site-nav" aria-label="Primary">
-      {a("home", "Home", "")}
-      {a("about", "About Us", "source/")}
-      <details>
-        <summary>Services</summary>
-        <div class="dropdown">
-          <a href="{rel(from_dir, "services/")}">All services</a>
-          {service_links}
-        </div>
-      </details>
-      <details>
-        <summary>Service areas</summary>
-        <div class="dropdown">{area_links}</div>
-      </details>
-      {a("accreditation", "Accreditation", "accreditation/")}
-      {a("faqs", "FAQs", "faqs/")}
-      {a("careers", "Careers", "careers/")}
-      {a("contact", "Contact", "contact-us/")}
+      {item("home", "Home", home_href)}
+      {item("services", "Services", rel(from_dir, "services/"))}
+      {item("about", "About", rel(from_dir, "source/"))}
+      {item("areas", "Service Areas", home_href + "#service-areas")}
+      {item("careers", "Careers", rel(from_dir, "careers/"))}
     </nav>
-    <a class="header-cta" href="tel:{PHONE_TEL}">
-      <span class="short">Call</span><span class="wide">Call {PHONE_DISPLAY}</span>
-    </a>
+    <div class="header-actions">
+      <a class="header-phone" href="tel:{PHONE_TEL}">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+        <span>{PHONE_DISPLAY}</span>
+      </a>
+      <a class="header-request" href="{rel(from_dir, "contact-us/")}#request">Request Care</a>
+    </div>
     """
 
 
@@ -184,6 +173,8 @@ def footer(from_dir: str, extra_service_links: str = "", extra_caregiver_links: 
             <li><a href="https://buy.stripe.com/00g4jo4Kh78leB2000">Pay bill</a></li>
             <li><a href="{r("app-privacy/")}">HeartsHQ privacy policy</a></li>
             <li><a href="{r("delete-account/")}">Delete HeartsHQ account</a></li>
+            <li><a href="{r("accreditation/")}">Accreditation</a></li>
+            <li><a href="{r("faqs/")}">FAQs</a></li>
             {extra_caregiver_links}
           </ul>
         </div>
@@ -201,6 +192,7 @@ def footer(from_dir: str, extra_service_links: str = "", extra_caregiver_links: 
 def layout(title, description, directory, active, body, canonical_path=None, body_class="", extra_css="", fonts=None, theme="#023047", navigation=None, footer_html=None) -> str:
     canonical_path = directory if canonical_path is None else canonical_path
     css = asset(directory, "css/styles.css")
+    header_css = asset(directory, "css/header.css")
     js = asset(directory, "js/site.js")
     icon = asset(directory, "assets/img/icon.webp")
     og = f"{SITE}/assets/img/logo.png"
@@ -212,6 +204,7 @@ def layout(title, description, directory, active, body, canonical_path=None, bod
     if footer_html is None:
         footer_html = footer(directory)
     extra_head = f'\n  <link rel="stylesheet" href="{asset(directory, extra_css)}">' if extra_css else ""
+    shared_header = "" if "page-home" in body_class else f'\n  <link rel="stylesheet" href="{header_css}">'
     body_attr = f' class="{body_class}"' if body_class else ""
     logo = asset(directory, "assets/img/logo.webp")
     return f"""<!DOCTYPE html>
@@ -234,7 +227,7 @@ def layout(title, description, directory, active, body, canonical_path=None, bod
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="{html.escape(fonts)}" rel="stylesheet">
-  <link rel="stylesheet" href="{css}">{extra_head}
+  <link rel="stylesheet" href="{css}">{shared_header}{extra_head}
 </head>
 <body{body_attr}>
   <a class="skip" href="#main">Skip to content</a>
@@ -396,11 +389,7 @@ def home():
         for label, dest, _blurb in SERVICES
         if label not in footer_services
     )
-    extra_care = (
-        f'<li><a href="{rel("", "accreditation/")}">Accreditation</a></li>\n'
-        f'<li><a href="{rel("", "faqs/")}">FAQs</a></li>'
-    )
-    footer_html = footer("", extra_service_links=extra_services, extra_caregiver_links=extra_care)
+    footer_html = footer("", extra_service_links=extra_services)
     phone_icon = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>'
     icon_shield = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3.2 19 5.6v6.2c0 4.4-2.9 7.4-7 8.9-4.1-1.5-7-4.5-7-8.9V5.6L12 3.2z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m8.5 12.1 2.3 2.3 4.7-5"/></svg>'
     icon_people = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.2" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4.6 18.4c.7-2.6 2.4-3.9 4.4-3.9s3.7 1.3 4.4 3.9"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m16 11.2 1.5 1.5 2.7-3"/></svg>'
